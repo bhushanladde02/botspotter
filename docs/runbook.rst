@@ -114,7 +114,7 @@ Operations
 +------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
 | Check consumer lag                       | ``docker compose exec redpanda rpk group describe aggregator``                                                             |
 +------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
-| Update bot registry                      | merge the daily ``bot/registry-sync`` PR, ``docker compose up -d --build ingest api``                                      |
+| Update bot registry                      | review + merge the daily ``bot/registry-sync`` PR; short patterns are skipped (see job log), add real ones by hand         |
 +------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
 | Describe a bot (purpose, robots.txt)     | add it to ``botspotter/data/bot_profiles.json`` (key = registry pattern) from the operator's own docs, by PR               |
 +------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+
