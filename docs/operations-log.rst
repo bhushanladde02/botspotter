@@ -10,6 +10,9 @@ Append-only. One row per change to production, newest first (add a new ``* -`` b
    * - date (PT)
      - what
      - by
+   * - 2026-11-28 20:30
+     - **Bot pages readable by AI agents.** ``/bot/<slug>`` used to return the same empty app shell for every bot, so crawlers that do not run JavaScript (GPTBot, ClaudeBot, PerplexityBot …) saw no bot content. Now the server writes each bot's facts into the page (title, description, plain-HTML summary, JSON-LD; ``agentpage.py``), plus ``/bot/<slug>.json`` and ``/llms.txt``; ``robots.txt`` points to ``/llms.txt``. Legal guard rails: aggregate facts only (no IPs, no visited sites), operator purpose labelled as a summary of their docs, hedged identity-check wording, disclaimer on every page and new Terms §13 (independent; names are trademarks of their owners; corrections via the footer contact or a claim). Unknown bot pages now answer ``404`` + ``noindex``
+     - Bhushan
    * - 2026-11-28 07:45
      - The daily registry-sync PR (``bot/registry-sync``, 1,460-line diff) carried upstream junk: ai.robots.txt now has a metadata key (``__usage_ai-training`` became a "bot" with operator "Not applicable."), 67 placeholder operators ("Unclear at this time.") and 85 operators written as Markdown links. **Not merged.** ``jobs/registry_sync.py`` now skips ``_``-prefixed and non-object entries, turns Markdown links into the operator name (+ homepage) and placeholders into ``unknown``, skips new patterns shorter than 6 characters (generic words like "Code", "Dot", "Muse" would match unrelated User-Agents; listed in the job log for a person to add), and writes the file in its committed one-bot-per-line layout so a sync PR shows only what it adds. Dry run against the live list: 164 clean new bots, none matching real browser User-Agents. Next daily run replaces the bad PR
      - Bhushan

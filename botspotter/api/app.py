@@ -32,9 +32,10 @@ import urllib.parse
 
 import orjson
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from .. import agentpage
 from ..config import settings
 from ..avatar import avatar_svg
 from ..audience import build_ledger, ledger_csv, visits_csv
@@ -190,8 +191,14 @@ def create_app(counters: Counters | None = None, stream=None, enricher: Enricher
     @app.get("/robots.txt")
     async def robots():
         # We WANT bots here: that is the product. Everyone is welcome; please come often.
-        body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /v1/admin/\nSitemap: https://botspotter.app/sitemap.xml\n\n# Hello, bot. You are being counted — and named. See /claim to claim your name.\n"
+        body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /v1/admin/\nSitemap: https://botspotter.app/sitemap.xml\n\n# Hello, bot. You are being counted — and named. See /claim to claim your name. Guide for LLMs and agents: https://botspotter.app/llms.txt\n"
         return Response(body, media_type="text/plain", headers={"Cache-Control": "public, max-age=3600"})
+
+    @app.get("/llms.txt")
+    async def llms(request: Request):
+        """Plain-text guide for LLMs and agents (llmstxt.org): what this is and where the plain pages are."""
+        body = agentpage.llms_txt(await request.app.state.counters.bot_index(2000))
+        return Response(body, media_type="text/plain; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/sitemap.xml")
     async def sitemap(request: Request):
@@ -500,8 +507,21 @@ def create_app(counters: Counters | None = None, stream=None, enricher: Enricher
             return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "public, max-age=60"})
 
         @app.get("/bot/{slug}")
-        async def bot_page(slug: str):
-            return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "public, max-age=60"})
+        async def bot_page(request: Request, slug: str):
+            # Facts written into the HTML on the server, so agents that do not run JavaScript can read
+            # (and cite) the page; /bot/<slug>.json is the same record as JSON. See agentpage.py.
+            want_json = slug.endswith(".json")
+            key = (slug[:-5] if want_json else slug).lower()
+            b = await request.app.state.counters.bot_by_slug(key)
+            if want_json:
+                if b is None:
+                    raise HTTPException(404, "no bot by that name — yet")
+                return Response(orjson.dumps(agentpage.public_record(b)), media_type="application/json",
+                                headers={"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"})
+            shell = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+            if b is None:
+                return HTMLResponse(agentpage.not_found(shell), status_code=404, headers={"Cache-Control": "public, max-age=60"})
+            return HTMLResponse(agentpage.render(shell, b), headers={"Cache-Control": "public, max-age=300"})
 
         app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
