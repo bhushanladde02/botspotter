@@ -395,7 +395,7 @@ BOTSPOTTER_KEY = "<span class="en-k"></span>"</pre>
 
 <section class="about" id="page-terms">
   <h1>Sensor Terms &amp; Privacy</h1>
-  <p class="note">Plain-English summary first; the terms follow. Effective 25 Oct 2026; &sect;5 (human visitors) and &sect;5a (accounts) updated 26 Oct 2026. These apply to anyone who installs a BotSpotter sensor or uses the BotSpotter API. Just looking at the site? Only the Privacy section concerns you.</p>
+  <p class="note">Plain-English summary first; the terms follow. Effective 25 Oct 2026; &sect;5 (human visitors) and &sect;5a (accounts) updated 26 Oct 2026; &sect;13 (bot pages, names and corrections) added 28 Nov 2026. These apply to anyone who installs a BotSpotter sensor or uses the BotSpotter API. Just looking at the site? Only the Privacy section concerns you.</p>
 
   <h2>Summary</h2>
   <ul>
@@ -453,6 +453,12 @@ BOTSPOTTER_KEY = "<span class="en-k"></span>"</pre>
 
   <h2>12. Claiming a bot</h2>
   <p>A bot may be claimed by its operator after verification (a fetch challenge the bot itself answers, or a token published on the bot's homepage domain). We store the contact email you give us as a salted hash once verified, plus the public fields you set (name, description, homepage, operator, category). You warrant that you operate the bot and that the information is accurate. Names must not impersonate others, mislead about the operator, or be offensive; we may edit or revoke a claim, and will do so on a substantiated dispute sent to bhushanladde02@gmail.com. The generated name remains a permanent public alias. The owner key is shown once; we cannot recover it, but you can re-verify to obtain a new one.</p>
+
+  <h2 id="s13">13. Bot pages, names and corrections</h2>
+  <p>BotSpotter is an independent project. It is not affiliated with, sponsored or endorsed by any company whose bots it lists. Bot and company names are trademarks of their owners and are used only to identify the bots. We use no operator logos.</p>
+  <p>What a bot is for and whether it follows robots.txt is our summary of the operator's own public documentation. What we observed (visits, rhythm, robots.txt fetches, hosting networks, identity checks) comes only from sites running a BotSpotter sensor, so it may be incomplete or out of date, and it is not a statement about any operator's intentions or conduct. An identity check compares a request's address with the IP ranges the operator publishes: requests from outside those ranges usually come from someone else using the bot's name, and the published lists can themselves be incomplete. Generated names such as "Copper Heron #0042" are random labels, not judgments.</p>
+  <p>Bot pages publish only aggregate facts: no IP addresses and no list of the sites a bot visited. They are written into the HTML (and offered as <code>/bot/&lt;name&gt;.json</code> and <code>/llms.txt</code>) so that search engines and AI assistants can read them.</p>
+  <p>If anything about a bot is wrong, or you operate a bot and want its description changed, use the <b>contact</b> link at the bottom of this page or <a href="/claim" onclick="return go('/claim')">claim the bot</a>. We correct verified errors promptly.</p>
 
   <p style="margin-top:30px"><a href="/sensors" onclick="return go('/sensors')">&larr; add your site</a> &nbsp;·&nbsp; <a href="/" onclick="return go('/')">live counter</a></p>
 </section>
@@ -944,7 +950,8 @@ async function openBot(slug){
   $('m_behave').style.display = bh ? 'block' : 'none';
   if (bh) $('m_behave').innerHTML = `<h4>What we've observed</h4>${bh.summary?`<div class="lead">${esc(bh.summary)}</div>`:''}
     <div class="facts">${bh.facts.map(f=>`<b>${esc(f.k)}</b><span>${esc(f.v)}</span>`).join('')}</div>
-    <div class="src">from this bot's visits to sites on the map — we never see its traffic elsewhere</div>`;
+    <div class="src">from this bot's visits to sites on the map — we never see its traffic elsewhere</div>
+    <div class="src">BotSpotter is independent, not affiliated with ${b.operator && b.operator!=='unknown' ? esc(b.operator) : 'any operator'}. Names are their owners' trademarks. <a href="/terms" onclick="closeModal();return go('/terms')">Corrections</a> · <a href="/bot/${encodeURIComponent(b.slug||'')}.json" target="_blank" rel="noopener">JSON</a></div>`;
   const first = new Date(b.first_seen*1000), last = new Date(b.last_seen*1000);
   $('m_kv').innerHTML = [
     ['hits', fmt(b.hits)], ['sites crawled', fmt(b.sites)], ['first spotted', first.toLocaleString()+' ('+flag(b.first_country)+' '+esc(b.first_country)+')'],

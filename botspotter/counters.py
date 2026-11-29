@@ -713,6 +713,22 @@ class Counters:
             p.hget(f"bs:bot:{fp.decode() if isinstance(fp, bytes) else fp}", "slug")
         return [x.decode() if isinstance(x, bytes) else x for x in await p.execute() if x]
 
+    async def bot_index(self, limit: int = 2000) -> list[dict]:
+        """Busiest bots first, with just enough to list them (llms.txt). No sites, no IPs."""
+        fps = await self.r.zrevrange("bs:bots", 0, limit - 1)
+        if not fps:
+            return []
+        p = self.r.pipeline(transaction=False)
+        for fp in fps:
+            p.hmget(f"bs:bot:{fp.decode() if isinstance(fp, bytes) else fp}", "slug", "name", "label", "operator", "kind")
+        out = []
+        for row in await p.execute():
+            slug, name, label, op, kind = [x.decode() if x else "" for x in row]
+            if slug:
+                out.append({"slug": slug, "name": name, "label": label, "operator": op, "kind": kind,
+                            "blurb": profile_blurb(kind, label, op)})
+        return out
+
     async def feed(self, limit: int = 50) -> list[dict]:
         rows = await self.r.lrange("bs:feed", 0, limit - 1)
         return [orjson.loads(x) for x in rows]

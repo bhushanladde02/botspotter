@@ -82,9 +82,16 @@ Read API (public, Redis-only, cache headers on everything)
    * - ``GET /v1/sensors?limit=``
      - leaderboard of sites by catches
      - 30 s
-   * - ``GET /`` ``/about`` ``/sensors`` ``/terms`` ``/bot/{slug}``
+   * - ``GET /`` ``/about`` ``/sensors`` ``/terms``
      - the portal (one HTML file, client-routed)
      - 60 s
+   * - ``GET /bot/{slug}``
+     - the portal with the bot's facts written in on the server (title, description, plain-HTML summary,
+       JSON-LD) for agents that do not run JavaScript; unknown slug → ``404`` + ``noindex``. See below
+     - 5 min
+   * - ``GET /bot/{slug}.json``
+     - the same facts as a clean record (CORS ``*``); unknown slug → ``404``
+     - 5 min
    * - ``GET /healthz``
      - ``{"ok": true, "service": "api"}``
      - —
@@ -130,7 +137,9 @@ Audience report
 Discoverability
 ---------------
 
-``GET /robots.txt`` (welcomes all bots), ``GET /sitemap.xml``, ``GET /feed.xml`` (RSS of discovered bots), ``GET /badge/{site}.svg`` (live sensor badge), ``GET /avatar/{slug}.svg?size=`` (deterministic robot avatar), ``GET /static/og.svg`` (social card).
+``GET /robots.txt`` (welcomes all bots; points to ``/llms.txt``), ``GET /llms.txt`` (llmstxt.org guide for
+LLMs and agents: what BotSpotter is, the check tools, one line per known bot — busiest fingerprint, operator,
+purpose — and the disclaimer; 1 h), ``GET /sitemap.xml``, ``GET /feed.xml`` (RSS of discovered bots), ``GET /badge/{site}.svg`` (live sensor badge), ``GET /avatar/{slug}.svg?size=`` (deterministic robot avatar), ``GET /static/og.svg`` (social card).
 
 Claims (see :doc:`claims`)
 --------------------------
@@ -153,6 +162,14 @@ Bot profiles and search results carry ``display_name``, ``claimed``, ``descripti
   rhythm over 14 days (``bursty | steady | occasional | quiet``), robots.txt fetches (``reads | never | unknown``;
   "never" only after ≥20 hits since tracking began 2026-11-22), hosting networks, reach, how it identifies itself,
   identity-check results. ``summary`` is a hedged "Looks like …" line for unidentified bots, ``""`` for known ones.
+
+**Pages agents can read** (``botspotter/agentpage.py``). ``/bot/{slug}`` and ``/bot/{slug}.json`` publish only
+``public_record()``: name, generated name, what it is identified as, operator, category, claimed + the verified
+operator's description, first/last seen (dates), hits, number of sites, up to 10 countries, ``about`` (labelled
+"summary of the operator's public documentation", with ``block_with``), ``observed`` (summary + facts, and a hedged
+note on identity checks), and ``disclaimer``. Never: IPs, ``last_site``, recent sightings, places, fingerprint,
+``ua_host``. Every value is HTML-escaped; JSON-LD escapes ``<``. A one-line script removes the server-written
+section in browsers, where the bot modal shows the same facts (no cloaking).
 
 Snapshot ``bots.top[]`` and feed items carry ``blurb``: the operator's purpose, the claimed description, or
 "Unidentified — looks like <tool>." (used as the hover text in the lists).
