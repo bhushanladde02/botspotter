@@ -713,6 +713,22 @@ class Counters:
             p.hget(f"bs:bot:{fp.decode() if isinstance(fp, bytes) else fp}", "slug")
         return [x.decode() if isinstance(x, bytes) else x for x in await p.execute() if x]
 
+    async def bot_sitemap(self, limit: int = 5000) -> list[tuple[str, str]]:
+        """(slug, last-seen UTC date) for every named bot, busiest first — the sitemap's <lastmod>,
+        so crawlers revisit active bots first instead of rechecking every page at random."""
+        fps = await self.r.zrevrange("bs:bots", 0, limit - 1)
+        if not fps:
+            return []
+        p = self.r.pipeline(transaction=False)
+        for fp in fps:
+            p.hmget(f"bs:bot:{fp.decode() if isinstance(fp, bytes) else fp}", "slug", "last_seen")
+        out = []
+        for slug, last in await p.execute():
+            if slug:
+                day = datetime.fromtimestamp(float(last), tz=timezone.utc).strftime("%Y-%m-%d") if last else ""
+                out.append((slug.decode(), day))
+        return out
+
     async def bot_index(self, limit: int = 2000) -> list[dict]:
         """Busiest bots first, with just enough to list them (llms.txt). No sites, no IPs."""
         fps = await self.r.zrevrange("bs:bots", 0, limit - 1)

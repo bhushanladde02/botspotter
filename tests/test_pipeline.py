@@ -288,6 +288,11 @@ async def test_discoverability_endpoints(world):
         await counters.r.zadd("bs:bots", {f"fp{i}": 1}); await counters.r.hset(f"bs:bot:fp{i}", "slug", f"extra-bot-{i}")
     sm = (await ac.get("/sitemap.xml")).text
     assert f"/bot/{slug}</loc>" in sm and sm.count("/bot/") == 251
+    # <lastmod> = the day the bot was last seen (UTC), so crawlers revisit active bots first
+    import re, time
+    last = (await counters.bot_by_slug(slug))["last_seen"]
+    assert f"/bot/{slug}</loc><lastmod>{time.strftime('%Y-%m-%d', time.gmtime(last))}</lastmod>" in sm
+    assert "/bot/extra-bot-7</loc></url>" in sm                         # no last_seen -> no lastmod, not a bad date
     import xml.dom.minidom; xml.dom.minidom.parseString(sm)          # still well-formed XML
 
 
