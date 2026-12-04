@@ -207,10 +207,12 @@ def create_app(counters: Counters | None = None, stream=None, enricher: Enricher
         from urllib.parse import quote
         urls = ["https://botspotter.app/", "https://botspotter.app/about", "https://botspotter.app/check",
                 "https://botspotter.app/sensors", "https://botspotter.app/claim", "https://botspotter.app/terms"]
-        urls += [f"https://botspotter.app/bot/{quote(slug)}" for slug in await request.app.state.counters.bot_slugs(5000)]
-        urls += [f"https://botspotter.app/check?site={quote(p['domain'])}" for p in await request.app.state.checker.popular(20)]
+        # Bot pages carry <lastmod> = the day the bot was last seen, so crawlers revisit active bots first.
+        entries = [(u, "") for u in urls]
+        entries += [(f"https://botspotter.app/bot/{quote(slug)}", day) for slug, day in await request.app.state.counters.bot_sitemap(5000)]
+        entries += [(f"https://botspotter.app/check?site={quote(p['domain'])}", "") for p in await request.app.state.checker.popular(20)]
         xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + \
-              "".join(f"<url><loc>{u.replace('&', '&amp;')}</loc></url>" for u in urls) + "</urlset>"
+              "".join(f"<url><loc>{u.replace('&', '&amp;')}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>" for u, d in entries) + "</urlset>"
         return Response(xml, media_type="application/xml", headers={"Cache-Control": "public, max-age=600"})
 
     @app.get("/feed.xml")

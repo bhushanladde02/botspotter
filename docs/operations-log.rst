@@ -10,6 +10,9 @@ Append-only. One row per change to production, newest first (add a new ``* -`` b
    * - date (PT)
      - what
      - by
+   * - 2026-12-03 23:40
+     - ``/sitemap.xml``: each bot page now carries ``<lastmod>`` = the UTC day the bot was last seen (``Counters.bot_sitemap()``), so Google, Bing and AI crawlers revisit active bots first instead of rechecking ~900 undated pages at random; helps the agent-readable bot pages (#24) get crawled sooner. No new data, no visible change
+     - Bhushan
    * - 2026-11-28 20:30
      - **Bot pages readable by AI agents.** ``/bot/<slug>`` used to return the same empty app shell for every bot, so crawlers that do not run JavaScript (GPTBot, ClaudeBot, PerplexityBot …) saw no bot content. Now the server writes each bot's facts into the page (title, description, plain-HTML summary, JSON-LD; ``agentpage.py``), plus ``/bot/<slug>.json`` and ``/llms.txt``; ``robots.txt`` points to ``/llms.txt``. Legal guard rails: aggregate facts only (no IPs, no visited sites), operator purpose labelled as a summary of their docs, hedged identity-check wording, disclaimer on every page and new Terms §13 (independent; names are trademarks of their owners; corrections via the footer contact or a claim). Unknown bot pages now answer ``404`` + ``noindex``
      - Bhushan
