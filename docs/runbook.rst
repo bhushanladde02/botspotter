@@ -52,7 +52,8 @@ VM ``ubuntu@129.213.153.181`` (A1, 1 OCPU / 6 GB, aarch64), key ``~/.ssh/sharpen
 
    deploy/oracle.sh          # from your Mac; CI does the same on every push to main (docs/cicd.rst)
 
-What it does: clone/pull ``main`` into ``~/botspotter`` on the VM → generate ``.env`` on first run (secrets, sensor keys, ``CADDY_NETWORK``) → ``docker compose -f docker-compose.yml -f docker-compose.vm.yml up -d --build`` → wait for ``/healthz`` → install ``deploy/Caddyfile.botspotter`` as ``caddy-extra/botspotter.caddy`` (paths resolved from the Caddy container's mounts — Sharpen bind-mounts the Caddyfile as a file; its Caddyfile imports ``/etc/caddy/extra/*.caddy``, else one import line is appended after a backup), validate (previous drop-in restored on failure), reload, and verify ``try_duration`` is in the running config — the deploy fails if not → **smoke test** a beacon through the whole pipeline → print the sensor keys. Cloudflare: DNS ``A @ → 129.213.153.181`` proxied, ``CNAME www → botspotter.app`` proxied; SSL mode **Full** until Caddy has its certificate, then **Full (strict)**. Rate-limit rule on ``/v1/ingest`` (see below). Memory budget on this box (``docker-compose.vm.yml``): Redpanda 896M, Postgres 640M, Redis 256M, 3× app 192M ≈ 2.4 GB. Logs: ``ssh -i ~/.ssh/sharpen_vm ubuntu@129.213.153.181 'cd botspotter && docker compose logs -f --tail 100 aggregator'``.
+What it does: clone/pull ``main`` into ``~/botspotter`` on the VM → generate ``.env`` on first run (secrets, sensor keys, ``CADDY_NETWORK``) → ``docker compose -f docker-compose.yml -f docker-compose.vm.yml up -d --build`` → wait for ``/healthz`` → install ``deploy/Caddyfile.botspotter`` as ``caddy-extra/botspotter.caddy`` (paths resolved from the Caddy container's mounts — Sharpen bind-mounts the Caddyfile as a file; its Caddyfile imports ``/etc/caddy/extra/*.caddy``, else one import line is appended after a backup), validate (previous drop-in restored on failure), reload, and verify ``try_duration`` is in the running config — the deploy fails if not → **smoke test** a beacon through the whole pipeline → print the sensor keys. Cloudflare: DNS ``A @ → 129.213.153.181`` proxied, ``CNAME www → botspotter.app`` proxied (plus two
+verification records, DNS only, never delete: ``TXT @ google-site-verification=…`` and ``CNAME 57c77b8d… → verify.bing.com``); SSL mode **Full** until Caddy has its certificate, then **Full (strict)**. Rate-limit rule on ``/v1/ingest`` (see below). Memory budget on this box (``docker-compose.vm.yml``): Redpanda 896M, Postgres 640M, Redis 256M, 3× app 192M ≈ 2.4 GB. Logs: ``ssh -i ~/.ssh/sharpen_vm ubuntu@129.213.153.181 'cd botspotter && docker compose logs -f --tail 100 aggregator'``.
 
 .. _oracle-cloud-deploy-on-a-dedicated-vm-always-free-ampere-a1-2-ocpu--12-gb:
 
@@ -192,7 +193,9 @@ Independent sources carry the weight; the ledger is the detailed companion. Set 
    views, countries, referrers, paths; data from the day it is enabled.
 2. **Google Search Console**: https://search.google.com/search-console → Add property → Domain → ``botspotter.app`` →
    verify with the TXT record it gives you (Cloudflare DNS → Records → add TXT at ``@``). Then Sitemaps → submit
-   ``https://botspotter.app/sitemap.xml``. Bing Webmaster Tools can import the Search Console property in one click.
+   ``https://botspotter.app/sitemap.xml``. Bing Webmaster Tools can import the Search Console property in one click,
+   or verify with **Add CNAME record to DNS** (Cloudflare record set to **DNS only**, grey cloud). Set up 2026-12-19;
+   the Google ``TXT @`` and Bing ``CNAME … → verify.bing.com`` records must stay in Cloudflare DNS.
 3. **Cloudflare zone analytics** (already on): dashboard → Analytics & Logs → Traffic — requests and unique visitors at
    the edge (includes bots; useful as an upper bound).
 
