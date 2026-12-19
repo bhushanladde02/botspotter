@@ -281,6 +281,13 @@ async def test_discoverability_endpoints(world):
     r = await ac.get("/badge/dev-site.svg"); assert r.status_code == 200 and "<svg" in r.text and ">2<" in r.text
     r = await ac.get("/badge/nobody.svg"); assert r.status_code == 200 and ">0<" in r.text
     r = await ac.get("/static/og.svg"); assert r.status_code == 200
+    # site icon as real files at fixed paths (Google ignores a data: URL favicon) + logo for structured data
+    for path, ctype in (("/favicon.ico", "image/x-icon"), ("/favicon.svg", "image/svg+xml"),
+                        ("/apple-touch-icon.png", "image/png"), ("/static/logo-512.png", "image/png")):
+        r = await ac.get(path); assert r.status_code == 200 and r.headers["content-type"].startswith(ctype) and r.content, path
+    home = (await ac.get("/")).text
+    assert '<link rel="icon" href="/favicon.ico" sizes="48x48">' in home and 'rel="icon" href="data:' not in home
+    assert '"logo":"https://botspotter.app/static/logo-512.png"' in home
     # sitemap is built from the full bot index, not the discovery feed (which is capped at FEED_MAX)
     slug = (await counters.bot_slugs())[0]
     await counters.r.delete("bs:feed")

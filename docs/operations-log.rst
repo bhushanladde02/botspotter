@@ -10,6 +10,9 @@ Append-only. One row per change to production, newest first (add a new ``* -`` b
    * - date (PT)
      - what
      - by
+   * - 2026-12-19 12:45
+     - **Site icon Google can show.** Google search showed a plain globe for botspotter.app because the only icon was the 🛰️ emoji inlined as a ``data:`` URL, which Google does not use. Now an original radar mark (acid-green ring, sweep and cyan blip on the dark background; ``web/favicon.svg``, no emoji artwork) served as files at fixed paths: ``/favicon.ico`` (48/32/16 px), ``/favicon.svg``, ``/apple-touch-icon.png`` (180 px), plus ``/static/logo-512.png`` named as the publisher logo in the home page's JSON-LD. After deploy: Search Console → URL inspection → ``https://botspotter.app/`` → Request indexing; Google refreshes the icon within days to weeks
+     - Bhushan
    * - 2026-12-19 12:30
      - **Search engines verified, sitemap submitted.** Bing Webmaster Tools: site ``https://botspotter.app/`` verified by DNS (Cloudflare ``CNAME 57c77b8da1da65740fa9452ca5aba5a9 → verify.bing.com``, **DNS only**; the XML-file method cannot work because the app does not serve that file), sitemap submitted (feeds ChatGPT search and Copilot). Google Search Console: Domain property ``botspotter.app`` verified by Cloudflare ``TXT @ google-site-verification=…``; sitemap read at once, 1,625 pages discovered. **Keep both DNS records**: removing either loses verification. Check in a week: Google → Pages, Bing → AI Performance (citations in Copilot / Bing AI answers)
      - Bhushan
