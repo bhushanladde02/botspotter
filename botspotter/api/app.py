@@ -525,6 +525,16 @@ def create_app(counters: Counters | None = None, stream=None, enricher: Enricher
                 return HTMLResponse(agentpage.not_found(shell), status_code=404, headers={"Cache-Control": "public, max-age=60"})
             return HTMLResponse(agentpage.render(shell, b), headers={"Cache-Control": "public, max-age=300"})
 
+        # Site icon at fixed root paths: Google only shows a favicon it can fetch as a file (not a data: URL).
+        icon_types = {"favicon.ico": "image/x-icon", "favicon.svg": "image/svg+xml", "apple-touch-icon.png": "image/png"}
+
+        @app.get("/favicon.ico")
+        @app.get("/favicon.svg")
+        @app.get("/apple-touch-icon.png")
+        async def site_icon(request: Request):
+            name = request.url.path.lstrip("/")
+            return FileResponse(WEB_DIR / name, media_type=icon_types[name], headers={"Cache-Control": "public, max-age=86400"})
+
         app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
     return app

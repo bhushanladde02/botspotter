@@ -140,7 +140,9 @@ Discoverability
 ``GET /robots.txt`` (welcomes all bots; points to ``/llms.txt``), ``GET /llms.txt`` (llmstxt.org guide for
 LLMs and agents: what BotSpotter is, the check tools, one line per known bot — busiest fingerprint, operator,
 purpose — and the disclaimer; 1 h), ``GET /sitemap.xml`` (every named bot, busiest first, with ``<lastmod>`` = the UTC day it was last seen, so
-crawlers revisit active bots first; plus the most-checked ``/check`` pages), ``GET /feed.xml`` (RSS of discovered bots), ``GET /badge/{site}.svg`` (live sensor badge), ``GET /avatar/{slug}.svg?size=`` (deterministic robot avatar), ``GET /static/og.svg`` (social card).
+crawlers revisit active bots first; plus the most-checked ``/check`` pages), ``GET /feed.xml`` (RSS of discovered bots), ``GET /badge/{site}.svg`` (live sensor badge), ``GET /avatar/{slug}.svg?size=`` (deterministic robot avatar), ``GET /static/og.svg`` (social card), ``GET /favicon.ico`` ``/favicon.svg`` ``/apple-touch-icon.png`` (site icon as
+real files, 1 day cache; Google does not show a ``data:`` favicon), ``GET /static/logo-512.png`` (publisher logo in the
+home page's JSON-LD).
 
 Claims (see :doc:`claims`)
 --------------------------
