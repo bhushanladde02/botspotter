@@ -58,7 +58,7 @@ Shipped: OG/Twitter cards + JSON-LD, ``robots.txt`` that welcomes bots, ``sitema
 
 To do, by payoff:
 
-1. Submit ``https://botspotter.app/sitemap.xml`` to Google Search Console and Bing Webmaster Tools (free; also triggers Googlebot/Bingbot visits = more named bots on day one).
+1. ☑ Submit ``https://botspotter.app/sitemap.xml`` to Google Search Console and Bing Webmaster Tools (free; also triggers Googlebot/Bingbot visits = more named bots on day one). Done 2026-12-19: both verified by DNS, Google discovered 1,625 pages (see :doc:`operations-log`).
 2. Launch post on LinkedIn + X + Hacker News ("Show HN: BotSpotter — live map of the AI bots crawling the web") + r/webdev; the referrer card shows which one works.
 3. Add the badge to your own three sites; each is a backlink and a sensor.
 4. Submit to directories that list live dashboards / internet observatories; email the maintainers of ai.robots.txt and the Dark Visitors blog — they cover exactly this.
