@@ -33,6 +33,7 @@ deployment, and is the place every setting, procedure and decision is recorded.
    :caption: Operate
 
    runbook
+   search-engines
    cicd
    operations-log
    sensors

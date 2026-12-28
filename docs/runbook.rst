@@ -195,7 +195,8 @@ Independent sources carry the weight; the ledger is the detailed companion. Set 
    verify with the TXT record it gives you (Cloudflare DNS → Records → add TXT at ``@``). Then Sitemaps → submit
    ``https://botspotter.app/sitemap.xml``. Bing Webmaster Tools can import the Search Console property in one click,
    or verify with **Add CNAME record to DNS** (Cloudflare record set to **DNS only**, grey cloud). Set up 2026-12-19;
-   the Google ``TXT @`` and Bing ``CNAME … → verify.bing.com`` records must stay in Cloudflare DNS.
+   the Google ``TXT @`` and Bing ``CNAME … → verify.bing.com`` records must stay in Cloudflare DNS. Full notes,
+   pitfalls and what to check: :doc:`search-engines`.
 3. **Cloudflare zone analytics** (already on): dashboard → Analytics & Logs → Traffic — requests and unique visitors at
    the edge (includes bots; useful as an upper bound).
 
