@@ -199,6 +199,48 @@ def render(shell: str, b: dict) -> str:
     return s.replace("<body>", "<body>" + _section(b, rec), 1)
 
 
+# The other app pages share one HTML shell whose canonical is the home page. Served unchanged, every one of them told
+# Google "I am a copy of the home page" while the sitemap listed it as its own page, so Google left them out of the
+# index ("Alternative page with proper canonical tag", Search Console, 2026-12-27). Each now gets its own canonical,
+# title and description. /check?site=… keeps /check as canonical: its result is drawn by the app, not in the HTML.
+PAGES = {
+    "/about": ("What is BotSpotter? How the live AI bot map works | BotSpotter",
+               "How BotSpotter counts and names AI crawlers: small sensors on participating sites, no IPs or cookies "
+               "stored, every bot checked against its operator's published IP ranges."),
+    "/check": ("Check any site: what its robots.txt allows AI crawlers | BotSpotter",
+               "Type any domain and see what its robots.txt asks 16 AI crawlers (GPTBot, ClaudeBot, PerplexityBot, "
+               "Google-Extended and more) to do, with block lines to paste. Also: is this IP really that bot?"),
+    "/sensors": ("Add your site as a sensor: see which AI bots visit it | BotSpotter",
+                 "Add one line to your site and see which AI crawlers visit it, on a live map. Free, no cookies, "
+                 "no IP addresses stored."),
+    "/terms": ("Sensor terms and privacy | BotSpotter",
+               "What BotSpotter collects, what it never stores, how bot pages are written, and how to ask for a correction."),
+    "/claim": ("Claim your bot: operators verify and describe their crawler | BotSpotter",
+               "Run a crawler? Prove it is yours and describe it on its BotSpotter page, in your own words."),
+    "/stats": ("Audience: who visits BotSpotter | BotSpotter",
+               "Public counts of the people who visit BotSpotter, without cookies."),
+}
+
+
+def page_shell(shell: str, path: str) -> str:
+    """The shell for one app page: its own canonical, title and description; /admin is never indexed."""
+    if path == "/admin":
+        return shell.replace("</head>", '<meta name="robots" content="noindex"></head>', 1)
+    if path not in PAGES:
+        return shell
+    e = html.escape
+    title, desc = PAGES[path]
+    url = SITE + path
+    s = _sub(r"<title>.*?</title>", f"<title>{e(title)}</title>", shell)
+    s = _sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc)}">', s)
+    s = _sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{e(url)}">', s)
+    s = _sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{e(url)}">', s)
+    s = _sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{e(title)}">', s)
+    s = _sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(desc)}">', s)
+    s = _sub(r'<meta name="twitter:title" content="[^"]*">', f'<meta name="twitter:title" content="{e(title)}">', s)
+    return _sub(r'<meta name="twitter:description" content="[^"]*">', f'<meta name="twitter:description" content="{e(desc)}">', s)
+
+
 def not_found(shell: str) -> str:
     s = _sub(r"<title>.*?</title>", "<title>No bot by that name yet | BotSpotter</title>", shell)
     return s.replace("</head>", '<meta name="robots" content="noindex"></head>', 1)

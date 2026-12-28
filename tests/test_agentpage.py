@@ -122,3 +122,21 @@ async def test_llms_txt_and_robots_pointer(world):
     assert slugs["heuristic"] not in t                                  # only known bots are listed by name
     assert "/v1/check/robots?site=" in t and DISCLAIMER in t
     assert "https://botspotter.app/llms.txt" in (await ac.get("/robots.txt")).text
+
+
+async def test_app_pages_have_their_own_canonical(world):
+    """Search Console 2026-12-27: the app pages all carried the home page's canonical, so Google treated them as
+    copies of "/" ("Alternative page with proper canonical tag")."""
+    ac, _, _ = world
+    canon = lambda h: re.search(r'<link rel="canonical" href="([^"]*)">', h).group(1)
+    assert canon((await ac.get("/")).text) == "https://botspotter.app/"
+    for path in ("/about", "/check", "/sensors", "/terms", "/claim", "/stats"):
+        h = (await ac.get(path)).text
+        assert canon(h) == f"https://botspotter.app{path}", path
+        assert h.count('<link rel="canonical"') == 1 and "| BotSpotter</title>" in h, path
+        assert f'<meta property="og:url" content="https://botspotter.app{path}">' in h, path
+    assert canon((await ac.get("/check", params={"site": "nytimes.com"})).text) == "https://botspotter.app/check"
+    admin = (await ac.get("/admin")).text
+    assert '<meta name="robots" content="noindex">' in admin
+    titles = {re.search(r"<title>(.*?)</title>", (await ac.get(p)).text).group(1) for p in ("/about", "/check", "/sensors", "/terms", "/claim")}
+    assert len(titles) == 5                                              # no two pages share a title

@@ -10,6 +10,9 @@ Append-only. One row per change to production, newest first (add a new ``* -`` b
    * - date (PT)
      - what
      - by
+   * - 2026-12-27 20:00
+     - **Search Console: pages not indexed (canonical).** Google reported "Alternative page with proper canonical tag" and "Duplicate, Google chose different canonical than user". Cause: every app page (``/about``, ``/check``, ``/sensors``, ``/terms``, ``/claim``, ``/stats``) used the shell's canonical ``https://botspotter.app/``, so each declared itself a copy of the home page while the sitemap listed it separately; and the 20 ``/check?site=…`` pages in the sitemap have the same HTML as ``/check``. Fix: own canonical/title/description/``og:url`` per page (``agentpage.page_shell``), ``noindex`` on ``/admin``, ``/check?site=…`` removed from the sitemap. Also adds the detailed notes page :doc:`search-engines` (written 2026-12-19, not merged then). After deploy: Search Console → Pages → Validate fix on both reasons
+     - Bhushan
    * - 2026-12-19 12:45
      - **Site icon Google can show.** Google search showed a plain globe for botspotter.app because the only icon was the 🛰️ emoji inlined as a ``data:`` URL, which Google does not use. Now an original radar mark (acid-green ring, sweep and cyan blip on the dark background; ``web/favicon.svg``, no emoji artwork) served as files at fixed paths: ``/favicon.ico`` (48/32/16 px), ``/favicon.svg``, ``/apple-touch-icon.png`` (180 px), plus ``/static/logo-512.png`` named as the publisher logo in the home page's JSON-LD. After deploy: Search Console → URL inspection → ``https://botspotter.app/`` → Request indexing; Google refreshes the icon within days to weeks
      - Bhushan
